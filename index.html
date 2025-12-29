@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hawkins Church History Quest</title>
+  <style>
+    :root{
+      --bg:#05040a;
+      --panel:#0c0a16;
+      --panel2:#120f24;
+      --ink:#f3f1ff;
+      --muted:#b9b3e6;
+      --neon:#a78bfa;
+      --neon2:#22d3ee;
+      --danger:#fb7185;
+      --good:#34d399;
+      --gold:#fbbf24;
+      --shadow: 0 20px 70px rgba(0,0,0,.55);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(900px 500px at 20% 0%, rgba(167,139,250,.18), transparent 60%),
+        radial-gradient(900px 600px at 90% 20%, rgba(34,211,238,.13), transparent 60%),
+        radial-gradient(700px 400px at 40% 120%, rgba(251,191,36,.10), transparent 60%),
+        linear-gradient(180deg, #03020a, #07051a 50%, #05040a);
+      min-height:100vh;
+    }
+
+    /* Top bar */
+    .topbar{
+      position:sticky; top:0;
+      z-index:10;
+      backdrop-filter: blur(10px);
+      background: rgba(5,4,10,.65);
+      border-bottom: 1px solid rgba(167,139,250,.20);
+    }
+    .topbar-inner{
+      max-width:1200px;
+      margin:0 auto;
+      padding:12px 16px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .brand{
+      display:flex; flex-direction:column;
+      line-height:1.1;
+    }
+    .brand .title{
+      font-weight:800;
+      letter-spacing:.6px;
+      text-transform:uppercase;
+      font-size:14px;
+    }
+    .brand .sub{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .controls{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .btn{
+      border:none;
+      color:var(--ink);
+      background: linear-gradient(180deg, rgba(167,139,250,.22), rgba(167,139,250,.12));
+      border:1px solid rgba(167,139,250,.28);
+      padding:10px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+      font-weight:650;
+      letter-spacing:.2px;
+    }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn:active{ transform: translateY(0px); }
+    .btn.secondary{
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .btn.danger{
+      background: linear-gradient(180deg, rgba(251,113,133,.18), rgba(251,113,133,.10));
+      border:1px solid rgba(251,113,133,.30);
+    }
+    .btn.good{
+      background: linear-gradient(180deg, rgba(52,211,153,.18), rgba(52,211,153,.10));
+      border:1px solid rgba(52,211,153,.28);
+    }
+    .pill{
+      display:flex; gap:8px; align-items:center;
+      padding:9px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.10);
+      color: var(--muted);
+      font-size: 12px;
+      white-space:nowrap;
+    }
+    .pill strong{ color:var(--ink); font-weight:800; }
+
+    main{
+      max-width:1200px;
+      margin:0 auto;
+      padding:18px 16px 80px;
+    }
+
+    /* Title / splash */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.3fr .7fr;
+      gap:14px;
+      align-items:stretch;
+      margin-top:8px;
+    }
+    @media (max-width: 950px){
+      .hero{ grid-template-columns: 1fr; }
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.03));
+      border:1px solid rgba(167,139,250,.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .card .inner{ padding:18px; }
+    .glowline{
+      position:absolute; inset:auto -40px 0 -40px;
+      height:1px;
+      background: linear-gradient(90deg, transparent, rgba(167,139,250,.55), rgba(34,211,238,.35), transparent);
+      opacity:.8;
+    }
+    .h1{
+      margin:0 0 8px;
+      font-size:28px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .lede{
+      margin:0;
+      color: var(--muted);
+      font-size:14px;
+      line-height:1.5;
+    }
+    .tagrow{
+      margin-top:14px;
+      display:flex; flex-wrap:wrap; gap:8px;
+    }
+    .tag{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.18);
+      color: var(--muted);
+    }
+    .tag b{ color: var(--ink); }
+
+    /* Scoreboard */
+    .scoreboard{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .row{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+    .select, .input{
+      background: rgba(0,0,0,.20);
+      border:1px solid rgba(255,255,255,.12);
+      color:var(--ink);
+      padding:10px 12px;
+      border-radius: 12px;
+      outline:none;
+      min-width:170px;
+    }
+    .teamgrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+    @media (max-width: 650px){
+      .teamgrid{ grid-template-columns: 1fr; }
+    }
+    .team{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.18);
+      border: 1px solid rgba(255,255,255,.10);
+      align-items:center;
+    }
+    .team .name{
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .team .pts{
+      font-weight:900;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(251,191,36,.25);
+    }
+    .team .tiny{
+      font-size:11px;
+      color: var(--muted);
+      margin-top:2px;
+    }
+
+    /* Board */
+    .board-wrap{ margin-top:16px; }
+    .board-head{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap:12px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .board-head h2{ margin:0; font-size:18px; letter-spacing:.2px; }
+    .board-head p{ margin:0; font-size:12px; color:var(--muted); }
+    .board{
+      display:grid;
+      grid-template-columns: repeat(6, minmax(0,1fr));
+      gap:10px;
+    }
+    @media (max-width: 1100px){
+      .board{ grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+    @media (max-width: 650px){
+      .board{ grid-template-columns: repeat(2, minmax(0,1fr)); }
+    }
+    .col{
+      background: linear-gradient(180deg, rgba(167,139,250,.08), rgba(0,0,0,.12));
+      border: 1px solid rgba(167,139,250,.18);
+      border-radius: 16px;
+      overflow:hidden;
+    }
+    .cat{
+      padding:12px 10px;
+      font-weight:900;
+      font-size:13px;
+      text-transform:uppercase;
+      letter-spacing:.6px;
+      background: rgba(0,0,0,.25);
+      border-bottom: 1px solid rgba(255,255,255,.10);
+    }
+    .cells{
+      display:grid;
+      grid-template-rows: repeat(5, 1fr);
+    }
+    .cell{
+      position:relative;
+      padding:14px 10px;
+      text-align:center;
+      font-weight:900;
+      font-size:16px;
+      cursor:pointer;
+      user-select:none;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.15);
+    }
+    .cell:hover{ background: rgba(167,139,250,.12); }
+    .cell.used{
+      opacity:.35;
+      cursor:not-allowed;
+      text-decoration: line-through;
+    }
+    .cell small{ display:block; color:var(--muted); font-weight:700; font-size:11px; margin-top:2px; }
+
+    /* Modal */
+    .modal-back{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:50;
+    }
+    .modal{
+      width:min(860px, 100%);
+      background: linear-gradient(180deg, rgba(18,15,36,.98), rgba(7,5,20,.98));
+      border: 1px solid rgba(167,139,250,.24);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .modal .top{
+      padding:14px 16px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      border-bottom: 1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.24);
+    }
+    .modal .top .meta{
+      display:flex; flex-direction:column;
+    }
+    .modal .top .meta .kicker{
+      font-size:11px; color:var(--muted); letter-spacing:.6px; text-transform:uppercase;
+    }
+    .modal .top .meta .value{
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .modal .body{ padding:16px; }
+    .q{
+      margin:0 0 12px;
+      font-size:22px;
+      font-weight:950;
+      line-height:1.25;
+    }
+    .hint{
+      margin:0 0 14px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+    .answers{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:10px;
+    }
+    @media (max-width: 650px){
+      .answers{ grid-template-columns: 1fr; }
+    }
+    .ans{
+      padding:12px 12px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.12);
+      cursor:pointer;
+      font-weight:800;
+      text-align:left;
+      transition: transform .08s ease;
+    }
+    .ans:hover{ transform: translateY(-1px); border-color: rgba(167,139,250,.35); }
+    .ans.correct{
+      border-color: rgba(52,211,153,.55);
+      background: rgba(52,211,153,.10);
+    }
+    .ans.wrong{
+      border-color: rgba(251,113,133,.55);
+      background: rgba(251,113,133,.10);
+    }
+
+    /* FX banners */
+    .toast{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:18px;
+      z-index:80;
+      background: rgba(0,0,0,.58);
+      border:1px solid rgba(255,255,255,.14);
+      padding:10px 12px;
+      border-radius:999px;
+      font-weight:800;
+      display:none;
+      box-shadow: var(--shadow);
+    }
+    .toast.good{ border-color: rgba(52,211,153,.35); }
+    .toast.bad{ border-color: rgba(251,113,133,.35); }
+
+    /* End screen */
+    .end{
+      display:none;
+      margin-top:16px;
+      padding:18px;
+    }
+    .end h3{ margin:0 0 8px; font-size:20px; }
+    .end p{ margin:0; color:var(--muted); line-height:1.5; }
+
+    /* “Lights” decorative text */
+    .lights{
+      font-weight:900;
+      letter-spacing:3px;
+      text-transform:uppercase;
+      font-size:12px;
+      color: rgba(243,241,255,.85);
+      text-shadow:
+        0 0 10px rgba(167,139,250,.45),
+        0 0 26px rgba(34,211,238,.20);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="title">Hawkins Church History Quest</div>
+        <div class="sub">Jeopardy board + boss battles • Eggo points • “Gate Closed” victory</div>
+      </div>
+      <div class="controls">
+        <span class="pill">Round: <strong id="roundName">Season 1</strong></span>
+        <span class="pill">Active Team: <strong id="activeTeamName">Team 1</strong></span>
+        <button class="btn secondary" id="toggleSoundBtn" title="Toggle sound effects">Sound: ON</button>
+        <button class="btn secondary" id="resetBtn" title="Reset board + scores">Reset</button>
+        <button class="btn good" id="gateBtn" title="Show victory screen">Gate Closed</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="card">
+        <div class="inner">
+          <div class="lights">C H U R C H • H I S T O R Y • L I G H T S</div>
+          <h1 class="h1">Defeat the “Upside Down” of History — the Church endures.</h1>
+          <p class="lede">
+            You’re the party. Each question is a mission. Get it right to weaken the monster (heresy, persecution, schism),
+            earn <b>Eggo waffles</b> (points), and push toward victory.
+            Keep it fun + hopeful: the Holy Spirit guides the Church through every crisis.
+          </p>
+          <div class="tagrow">
+            <span class="tag"><b>Grades:</b> 9 (14–15)</span>
+            <span class="tag"><b>Time:</b> 45–60 min</span>
+            <span class="tag"><b>Teams:</b> 4–6</span>
+            <span class="tag"><b>Debrief:</b> Matthew 16:18</span>
+          </div>
+        </div>
+        <div class="glowline"></div>
+      </div>
+
+      <div class="card">
+        <div class="inner scoreboard">
+          <div class="row">
+            <label>
+              <span class="tag"><b>Teams</b></span>
+              <select id="teamCount" class="select">
+                <option value="4">4 teams</option>
+                <option value="5">5 teams</option>
+                <option value="6" selected>6 teams</option>
+              </select>
+            </label>
+
+            <label>
+              <span class="tag"><b>Season</b></span>
+              <select id="seasonSelect" class="select">
+                <option value="Season 1" selected>Season 1 (Intro)</option>
+                <option value="Season 2">Season 2 (Harder)</option>
+              </select>
+            </label>
+
+            <label>
+              <span class="tag"><b>Active Team</b></span>
+              <select id="activeTeam" class="select"></select>
+            </label>
+          </div>
+
+          <div class="teamgrid" id="teamGrid"></div>
+
+          <div class="row">
+            <button class="btn secondary" id="minus50Btn">Wrong: -50</button>
+            <button class="btn good" id="plusBonusBtn">Bonus +100</button>
+            <button class="btn danger" id="monsterBtn">Boss Battle</button>
+          </div>
+
+          <p class="lede" style="margin:0">
+            Tip: rename teams to “Mike’s Party,” “Lucas Squad,” etc. (edit below in JS or use the prompts on reset).
+          </p>
+        </div>
+        <div class="glowline"></div>
+      </div>
+    </section>
+
+    <section class="board-wrap">
+      <div class="board-head">
+        <div>
+          <h2>Jeopardy Board</h2>
+          <p>Click a point value → choose an answer → auto-scores the active team.</p>
+        </div>
+        <div class="pill">Eggo Bank: <strong id="eggoBank">0</strong></div>
+      </div>
+
+      <div class="board" id="board"></div>
+    </section>
+
+    <section class="card end" id="endCard">
+      <div class="inner">
+        <h3>🎇 You closed the Gate. The Church endures.</h3>
+        <p>
+          <b>Debrief prompt:</b> “How does the Church’s survival through 2,000 years show God’s faithfulness?”
+          Connect to <b>Matthew 16:18</b> (“the gates of hell shall not prevail”) and end with a short prayer.
+        </p>
+      </div>
+      <div class="glowline"></div>
+    </section>
+  </main>
+
+  <!-- Question Modal -->
+  <div class="modal-back" id="modalBack" role="dialog" aria-modal="true">
+    <div class="modal" id="modal">
+      <div class="top">
+        <div class="meta">
+          <div class="kicker" id="modalKicker">Category • 100</div>
+          <div class="value" id="modalValue">Mission Briefing</div>
+        </div>
+        <div class="row">
+          <button class="btn secondary" id="closeModalBtn">Close</button>
+        </div>
+      </div>
+      <div class="body">
+        <p class="q" id="qText">Question goes here</p>
+        <p class="hint" id="qHint">Teacher note / quick context</p>
+        <div class="answers" id="answers"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**********************
+     * OPTIONAL AUDIO (local files)
+     * Put files in same folder and uncomment setAudioSources() lines.
+     **********************/
+    const AudioFX = {
+      enabled: true,
+      correct: new Audio(),
+      wrong: new Audio(),
+      boss: new Audio(),
+      // set your own .mp3/.wav filenames if you have them locally:
+      setAudioSources(){
+        // Example:
+        // this.correct.src = "sfx_correct.wav";
+        // this.wrong.src   = "sfx_wrong.wav";
+        // this.boss.src    = "sfx_boss.wav";
+      },
+      play(which){
+        if(!this.enabled) return;
+        const a = this[which];
+        if(!a || !a.src) return; // no file set
+        a.currentTime = 0;
+        a.play().catch(()=>{});
+      }
+    };
+
+    /**********************
+     * DATA: Questions
+     * Each question: {id, category, value, q, hint, answers:[], correctIndex, boss?:true}
+     **********************/
+    const categories = [
+      "Apostolic Age",
+      "Persecutions & Martyrs",
+      "Councils & Creeds",
+      "Middle Ages Heroes",
+      "Reformation Crisis",
+      "Modern Triumphs"
+    ];
+    const values = [100,200,300,400,500];
+
+    // Season 1: intro/easy-medium (you can expand to 30+ by duplicating patterns)
+    const season1 = [
+      // Apostolic Age
+      mkQ("AA100","Apostolic Age",100,"Who did Jesus appoint as the first Pope?",
+        "Hook: Peter = rock (Mt 16:18–19).","Paul","Peter","John","Judas",1),
+      mkQ("AA200","Apostolic Age",200,"What event marks the Church’s ‘birthday’?",
+        "Acts 2: Holy Spirit descends.","Christmas","Pentecost","Easter","Ascension",1),
+      mkQ("AA300","Apostolic Age",300,"Which book in the Bible tells about the early Church after Jesus ascends?",
+        "Think: journeys, preaching, Pentecost.","Genesis","Acts of the Apostles","Revelation","Psalms",1),
+      mkQ("AA400","Apostolic Age",400,"Which two apostles are strongly linked to the Church in Rome?",
+        "Tradition: both were martyred in Rome.","Peter and Paul","John and James","Andrew and Philip","Thomas and Bartholomew",0),
+      mkQ("AA500","Apostolic Age",500,"Boss Battle: Gnosticism claims salvation comes from secret knowledge. What does the Church teach instead?",
+        "Core: Jesus truly became human; faith + sacraments + grace, not secret codes.",
+        "Secret knowledge saves","Only feelings matter","God saves through Christ’s grace (public Gospel)","Matter is evil so bodies don’t matter",2,true),
+
+      // Persecutions & Martyrs
+      mkQ("PM100","Persecutions & Martyrs",100,"What word means a witness who dies for the faith?",
+        "Martyr = witness.","Monk","Martyr","Bishop","Scribe",1),
+      mkQ("PM200","Persecutions & Martyrs",200,"Which Roman arena is often associated with early Christian martyrdom?",
+        "Iconic symbol of persecution in Rome.","Pantheon","Colosseum","Forum","Circus Maximus",1),
+      mkQ("PM300","Persecutions & Martyrs",300,"What did many Christians use as a secret symbol for Jesus?",
+        "Looks like a fish; used in early art.","Anchor","Cross","Fish (Ichthys)","Crown",2),
+      mkQ("PM400","Persecutions & Martyrs",400,"Which emperor legalized Christianity in the Roman Empire?",
+        "Edict of Milan, 313.","Nero","Constantine","Augustus","Diocletian",1),
+      mkQ("PM500","Persecutions & Martyrs",500,"Boss Battle: When threatened, Christians refused to worship the emperor as a god. Why?",
+        "First Commandment: worship God alone.",
+        "They disliked Rome","They only worship the one true God","They wanted power","They didn’t believe in prayer",1,true),
+
+      // Councils & Creeds
+      mkQ("CC100","Councils & Creeds",100,"A council is a meeting of Church leaders to clarify teaching. True or False?",
+        "Councils respond to confusion/crisis.","True","False","Depends","Only in the Middle Ages",0),
+      mkQ("CC200","Councils & Creeds",200,"Which creed is commonly recited at Mass on Sundays?",
+        "Usually Nicene Creed (sometimes Apostles’ Creed).","Athanasian Creed","Nicene Creed","Council Creed","Roman Creed",1),
+      mkQ("CC300","Councils & Creeds",300,"Which council defeated Arianism and gave us the Nicene Creed?",
+        "Gate-Closing moment: 325 AD.","Jerusalem","Nicaea","Trent","Vatican II",1),
+      mkQ("CC400","Councils & Creeds",400,"Arianism said Jesus was…",
+        "Key error: denying full divinity of Christ.","Fully God","Not truly human","A created being, not fully God","An angel only",2),
+      mkQ("CC500","Councils & Creeds",500,"Boss Battle: Why do councils matter?",
+        "They help protect unity and truth when confusion spreads.",
+        "They replace the Bible","They keep teachings clear and unify the Church","They make new gods","They end prayer",1,true),
+
+      // Middle Ages Heroes
+      mkQ("MA100","Middle Ages Heroes",100,"Monks helped preserve knowledge by copying…",
+        "Scriptoria: handwritten texts.","Cars","Manuscripts","Weapons","Taxes",1),
+      mkQ("MA200","Middle Ages Heroes",200,"Which saint is famous for preaching to animals and loving simplicity?",
+        "Patron of ecology.","St. Augustine","St. Francis of Assisi","St. Jerome","St. Ignatius",1),
+      mkQ("MA300","Middle Ages Heroes",300,"What are cathedrals meant to lift our minds toward?",
+        "Beauty points beyond itself.","Power","God","Money","Fame",1),
+      mkQ("MA400","Middle Ages Heroes",400,"Scholastic thinkers (like Aquinas) tried to show faith and reason can…",
+        "Not enemies—partners.","Never mix","Work together","Replace each other","Cancel each other",1),
+      mkQ("MA500","Middle Ages Heroes",500,"Boss Battle: Identify the ‘monster’: ‘Faith is irrational, so stop thinking.’ What’s the Church response?",
+        "Catholic view: reason is a gift; faith perfects reason.",
+        "Stop learning","Faith and reason work together","Only science matters","Only feelings matter",1,true),
+
+      // Reformation Crisis
+      mkQ("RC100","Reformation Crisis",100,"What year did Martin Luther post the 95 Theses?",
+        "Big date hook.","1492","1517","1215","1776",1),
+      mkQ("RC200","Reformation Crisis",200,"A split in the Church is called a…",
+        "Also applies earlier (e.g., East-West Schism).","Charism","Schism","Pilgrimage","Sacrament",1),
+      mkQ("RC300","Reformation Crisis",300,"Which council responded to many Reformation issues?",
+        "Mid-1500s reforms + clarity.","Nicaea","Trent","Vatican I","Chalcedon",1),
+      mkQ("RC400","Reformation Crisis",400,"The Catholic Reform included renewing clergy training through…",
+        "Seminaries helped educate priests.","Gladiator schools","Seminaries","Arcades","Guilds",1),
+      mkQ("RC500","Reformation Crisis",500,"Boss Battle: What’s a hopeful takeaway from Church crises?",
+        "God brings purification and renewal.",
+        "The Church always fails","Nothing matters","The Holy Spirit guides reform and renewal","Truth changes with time",2,true),
+
+      // Modern Triumphs
+      mkQ("MT100","Modern Triumphs",100,"The Church is worldwide. The word ‘catholic’ means…",
+        "Universal.","Secret","European","Only ancient",0),
+      mkQ("MT200","Modern Triumphs",200,"Which council in the 1960s emphasized engaging the modern world?",
+        "Major modern council.","Trent","Vatican II","Nicaea","Lateran",1),
+      mkQ("MT300","Modern Triumphs",300,"Catholic Social Teaching focuses strongly on…",
+        "Dignity of the human person + common good.","Video games","Power","Human dignity and justice","Only private prayer",2),
+      mkQ("MT400","Modern Triumphs",400,"A modern example of Church mission includes schools, hospitals, and…",
+        "Works of mercy in action.","Theme parks","Monarchies","Sports leagues","Fortresses",0),
+      mkQ("MT500","Modern Triumphs",500,"Boss Battle: The ‘Upside Down’ says ‘Hope is pointless.’ What’s the Christian response?",
+        "Hope is theological virtue rooted in Christ’s victory.",
+        "Give up","Hope in Christ and the Holy Spirit","Only luck matters","Avoid prayer",1,true),
+    ];
+
+    // Season 2: optional harder variants (you can expand later)
+    const season2 = season1.map(q => ({
+      ...q,
+      value: q.value, // keep points same for now
+      hint: q.hint + " (Season 2: expect less time to decide!)"
+    }));
+
+    function mkQ(id, category, value, q, hint, a0,a1,a2,a3, correctIndex, boss=false){
+      return {
+        id, category, value,
+        q, hint,
+        answers:[a0,a1,a2,a3],
+        correctIndex,
+        boss
+      };
+    }
+
+    /**********************
+     * STATE
+     **********************/
+    let seasonName = "Season 1";
+    let questions = [...season1];
+    let used = new Set();
+    let teamCount = 6;
+    let teams = [];
+    let activeTeam = 0;
+    let eggoBank = 0; // total scored points (fun metric)
+
+    /**********************
+     * DOM
+     **********************/
+    const boardEl = document.getElementById("board");
+    const teamGridEl = document.getElementById("teamGrid");
+    const teamCountEl = document.getElementById("teamCount");
+    const activeTeamEl = document.getElementById("activeTeam");
+    const seasonEl = document.getElementById("seasonSelect");
+    const roundNameEl = document.getElementById("roundName");
+    const activeTeamNameEl = document.getElementById("activeTeamName");
+    const eggoBankEl = document.getElementById("eggoBank");
+
+    const modalBack = document.getElementById("modalBack");
+    const modalKicker = document.getElementById("modalKicker");
+    const modalValue = document.getElementById("modalValue");
+    const qText = document.getElementById("qText");
+    const qHint = document.getElementById("qHint");
+    const answersEl = document.getElementById("answers");
+    const toastEl = document.getElementById("toast");
+    const endCard = document.getElementById("endCard");
+
+    /**********************
+     * INIT
+     **********************/
+    AudioFX.setAudioSources();
+
+    function init(){
+      setupTeams(true);
+      buildActiveTeamSelect();
+      buildBoard();
+      syncHeader();
+      wireEvents();
+    }
+
+    function setupTeams(askNames){
+      teams = [];
+      const defaultNames6 = ["Mike’s Party","Eleven Squad","Lucas Crew","Dustin Club","Max Team","Will Watch"];
+      for(let i=0;i<teamCount;i++){
+        let name = defaultNames6[i] || `Team ${i+1}`;
+        if(askNames){
+          const input = prompt(`Name for Team ${i+1}:`, name);
+          if(input && input.trim()) name = input.trim();
+        }
+        teams.push({ name, points: 0 });
+      }
+      activeTeam = 0;
+      renderTeams();
+      buildActiveTeamSelect();
+    }
+
+    function buildActiveTeamSelect(){
+      activeTeamEl.innerHTML = "";
+      teams.forEach((t, idx)=>{
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = t.name;
+        activeTeamEl.appendChild(opt);
+      });
+      activeTeamEl.value = String(activeTeam);
+    }
+
+    function renderTeams(){
+      teamGridEl.innerHTML = "";
+      teams.forEach((t, idx)=>{
+        const div = document.createElement("div");
+        div.className = "team";
+        div.innerHTML = `
+          <div>
+            <div class="name">${t.name}${idx===activeTeam ? " ✨" : ""}</div>
+            <div class="tiny">Eggo waffles collected</div>
+          </div>
+          <div class="pts">${t.points}</div>
+        `;
+        div.addEventListener("click", ()=>{
+          activeTeam = idx;
+          activeTeamEl.value = String(idx);
+          renderTeams();
+          syncHeader();
+        });
+        teamGridEl.appendChild(div);
+      });
+    }
+
+    function syncHeader(){
+      roundNameEl.textContent = seasonName;
+      activeTeamNameEl.textContent = teams[activeTeam]?.name ?? "Team 1";
+      eggoBankEl.textContent = eggoBank;
+    }
+
+    function wireEvents(){
+      teamCountEl.addEventListener("change", ()=>{
+        teamCount = Number(teamCountEl.value);
+        resetAll(true);
+      });
+      activeTeamEl.addEventListener("change", ()=>{
+        activeTeam = Number(activeTeamEl.value);
+        renderTeams();
+        syncHeader();
+      });
+      seasonEl.addEventListener("change", ()=>{
+        seasonName = seasonEl.value;
+        questions = seasonName === "Season 2" ? [...season2] : [...season1];
+        resetBoardOnly();
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      modalBack.addEventListener("click", (e)=>{ if(e.target === modalBack) closeModal(); });
+
+      document.getElementById("toggleSoundBtn").addEventListener("click", (e)=>{
+        AudioFX.enabled = !AudioFX.enabled;
+        e.target.textContent = `Sound: ${AudioFX.enabled ? "ON" : "OFF"}`;
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", ()=> resetAll(true));
+      document.getElementById("gateBtn").addEventListener("click", ()=>{
+        endCard.style.display = (endCard.style.display === "block") ? "none" : "block";
+        window.scrollTo({top: document.body.scrollHeight, behavior:"smooth"});
+      });
+
+      document.getElementById("minus50Btn").addEventListener("click", ()=>{
+        addPoints(activeTeam, -50);
+        flashToast("👾 Wrong turn… -50 Eggos", "bad");
+      });
+      document.getElementById("plusBonusBtn").addEventListener("click", ()=>{
+        addPoints(activeTeam, 100);
+        flashToast("✨ Great discussion! +100 bonus", "good");
+      });
+      document.getElementById("monsterBtn").addEventListener("click", ()=>{
+        AudioFX.play("boss");
+        flashToast("🧠 Boss Battle! Choose a 500-point tile.", "bad");
+      });
+    }
+
+    /**********************
+     * BOARD BUILD
+     **********************/
+    function buildBoard(){
+      boardEl.innerHTML = "";
+      categories.forEach(cat=>{
+        const col = document.createElement("div");
+        col.className = "col";
+
+        const head = document.createElement("div");
+        head.className = "cat";
+        head.textContent = cat;
+        col.appendChild(head);
+
+        const cells = document.createElement("div");
+        cells.className = "cells";
+
+        values.forEach(v=>{
+          const q = findQ(cat, v);
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.dataset.qid = q?.id ?? "";
+          cell.innerHTML = `${v}<small>${q?.boss ? "Boss" : "Mission"}</small>`;
+
+          if(!q){
+            cell.classList.add("used");
+            cell.innerHTML = `—<small>No question</small>`;
+          } else if(used.has(q.id)){
+            cell.classList.add("used");
+          }
+
+          cell.addEventListener("click", ()=>{
+            if(!q) return;
+            if(used.has(q.id)) return;
+            openQuestion(q);
+          });
+
+          cells.appendChild(cell);
+        });
+
+        col.appendChild(cells);
+        boardEl.appendChild(col);
+      });
+    }
+
+    function findQ(category, value){
+      return questions.find(x => x.category === category && x.value === value);
+    }
+
+    function markUsed(qid){
+      used.add(qid);
+      buildBoard();
+      checkForEnd();
+    }
+
+    function checkForEnd(){
+      if(used.size >= questions.length){
+        endCard.style.display = "block";
+        flashToast("🎇 All missions complete. Close the Gate!", "good");
+      }
+    }
+
+    /**********************
+     * MODAL Q/A
+     **********************/
+    let currentQ = null;
+    let locked = false;
+
+    function openQuestion(q){
+      currentQ = q;
+      locked = false;
+
+      modalKicker.textContent = `${q.category} • ${q.value} Eggos`;
+      modalValue.textContent = q.boss ? "Boss Battle" : "Mission";
+      qText.textContent = q.q;
+      qHint.textContent = q.hint;
+
+      answersEl.innerHTML = "";
+      q.answers.forEach((a, idx)=>{
+        const btn = document.createElement("button");
+        btn.className = "ans";
+        btn.innerHTML = `${String.fromCharCode(65+idx)}) ${a}`;
+        btn.addEventListener("click", ()=> handleAnswer(idx, btn));
+        answersEl.appendChild(btn);
+      });
+
+      modalBack.style.display = "flex";
+    }
+
+    function closeModal(){
+      modalBack.style.display = "none";
+      currentQ = null;
+    }
+
+    function handleAnswer(idx, btn){
+      if(!currentQ || locked) return;
+      locked = true;
+
+      const correct = idx === currentQ.correctIndex;
+      const all = Array.from(document.querySelectorAll(".ans"));
+      all.forEach((b, i)=>{
+        if(i === currentQ.correctIndex) b.classList.add("correct");
+        else if(i === idx) b.classList.add("wrong");
+        b.disabled = true;
+      });
+
+      if(correct){
+        AudioFX.play("correct");
+        addPoints(activeTeam, currentQ.value);
+        eggoBank += currentQ.value;
+        flashToast("✅ You escaped! +" + currentQ.value + " Eggos", "good");
+      } else {
+        AudioFX.play("wrong");
+        addPoints(activeTeam, -50);
+        flashToast("🩸 The monster strikes… -50 Eggos", "bad");
+      }
+
+      syncHeader();
+      markUsed(currentQ.id);
+
+      // auto-close after a moment
+      setTimeout(closeModal, 1100);
+    }
+
+    /**********************
+     * SCORING
+     **********************/
+    function addPoints(teamIdx, delta){
+      teams[teamIdx].points += delta;
+      renderTeams();
+      syncHeader();
+    }
+
+    function flashToast(msg, mode){
+      toastEl.textContent = msg;
+      toastEl.className = "toast " + (mode === "good" ? "good" : "bad");
+      toastEl.style.display = "block";
+      setTimeout(()=> toastEl.style.display = "none", 1200);
+    }
+
+    /**********************
+     * RESET
+     **********************/
+    function resetBoardOnly(){
+      used = new Set();
+      eggoBank = 0;
+      endCard.style.display = "none";
+      buildBoard();
+      syncHeader();
+      flashToast("🌀 New Season loaded.", "good");
+    }
+
+    function resetAll(askNames){
+      used = new Set();
+      eggoBank = 0;
+      endCard.style.display = "none";
+
+      seasonName = seasonEl.value;
+      questions = seasonName === "Season 2" ? [...season2] : [...season1];
+
+      setupTeams(askNames);
+      buildBoard();
+      syncHeader();
+      flashToast("🔁 Reset complete.", "good");
+    }
+
+    // Start
+    init();
+  </script>
+</body>
+</html>
