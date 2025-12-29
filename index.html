@@ -330,24 +330,45 @@
       .answers{ grid-template-columns: 1fr; }
     }
     .ans{
-      padding:12px 12px;
-      border-radius: 16px;
-      background: rgba(255,255,255,.04);
-      border:1px solid rgba(255,255,255,.12);
-      cursor:pointer;
-      font-weight:800;
-      text-align:left;
-      transition: transform .08s ease;
-    }
-    .ans:hover{ transform: translateY(-1px); border-color: rgba(167,139,250,.35); }
-    .ans.correct{
-      border-color: rgba(52,211,153,.55);
-      background: rgba(52,211,153,.10);
-    }
-    .ans.wrong{
-      border-color: rgba(251,113,133,.55);
-      background: rgba(251,113,133,.10);
-    }
+  padding:12px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,.07);     /* slightly brighter */
+  border:1px solid rgba(255,255,255,.16);
+  cursor:pointer;
+  font-weight:800;
+  text-align:left;
+  transition: transform .08s ease;
+
+  color: var(--ink);                      /* ✅ FORCE LIGHT TEXT */
+  -webkit-text-fill-color: var(--ink);    /* ✅ helps Safari/WebKit */
+}
+
+.ans:hover{
+  transform: translateY(-1px);
+  border-color: rgba(167,139,250,.45);
+  background: rgba(167,139,250,.12);
+}
+
+.ans:disabled{
+  opacity: 1;                             /* keep readable */
+  cursor: default;
+  color: var(--ink);                      /* ✅ stay light even when disabled */
+  -webkit-text-fill-color: var(--ink);
+}
+
+/* keep correct/wrong readable too */
+.ans.correct{
+  border-color: rgba(52,211,153,.65);
+  background: rgba(52,211,153,.16);
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+.ans.wrong{
+  border-color: rgba(251,113,133,.65);
+  background: rgba(251,113,133,.16);
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
 
     /* FX banners */
     .toast{
